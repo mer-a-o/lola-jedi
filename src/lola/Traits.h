@@ -9,18 +9,18 @@
 
 #include <string>
 
+#include "lola/Increment.h"
+#include "lola/LinearModel.h"
+#include "lola/ModelData.h"
+#include "lola/State.h"
 #include "mist/base/ErrorCovariance.h"
 #include "mist/base/Geometry.h"
+#include "mist/base/GeometryIterator.h"
 #include "mist/base/LinearVariableChange.h"
 #include "mist/base/ModelAuxControl.h"
 #include "mist/base/ModelAuxCovariance.h"
 #include "mist/base/ModelAuxIncrement.h"
-#include "mist/base/ModelData.h"
 #include "mist/base/VariableChange.h"
-#include "lola/Increment.h"
-#include "lola/LinearModel.h"
-#include "lola/Model.h"
-#include "lola/State.h"
 #include "oops/generic/UnstructuredInterpolator.h"
 
 namespace lola {
@@ -31,19 +31,23 @@ struct Traits {
   static std::string nameCovar() { return "mist::ErrorCovariance::Identity"; }
 
   using Covariance           = mist::ErrorCovariance;
-  using Increment            = lola::Increment;
-  using State                = lola::State;
-
   using Geometry             = mist::Geometry;
+  using GeometryIterator     = mist::GeometryIterator;
+  using Increment            = lola::Increment;
   using LinearModel          = lola::LinearModel;
-  using LinearVariableChange = mist::LinearVariableChange;
+  using LinearVariableChange = mist::LinearVariableChangeFor<lola::ModelData>;
   using LocalInterpolator    = oops::UnstructuredInterpolator;
-  using Model                = lola::Model;
   using ModelAuxControl      = mist::ModelAuxControl;
-  using ModelAuxIncrement    = mist::ModelAuxIncrement;
   using ModelAuxCovariance   = mist::ModelAuxCovariance;
-  using ModelData            = mist::ModelData;
-  using VariableChange       = mist::VariableChange;
+  using ModelAuxIncrement    = mist::ModelAuxIncrement;
+  using ModelData            = lola::ModelData;
+  using State                = lola::State;
+  using VariableChange       = mist::VariableChangeFor<lola::ModelData>;
+
+  // LOLA has no forecast model of its own: oops always registers the generic "Identity" and
+  // "PseudoModel" models, which is all LOLA uses (set "name: PseudoModel" in the model YAML).
+  static void registerModels() {}
+  static void registerNorms() {}
 };
 
 }  // namespace lola

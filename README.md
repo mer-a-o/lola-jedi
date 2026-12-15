@@ -22,12 +22,16 @@ oops (algorithms: HofX3D, HofX4D, PseudoModel, …)
 | State / Increment I/O | `util::readFieldSet` / `util::writeFieldSet` via ATLAS FieldSet |
 | HofX3D model | Not needed — HofX3D reads a single state directly |
 | HofX4D model | `oops::PseudoModel` (registered automatically); reads successive files at each time step |
-| Variable mapping | `mist::VariableChange` wrapping VADER; configured entirely in YAML |
+| Variable mapping | `mist::VariableChangeFor<lola::ModelData>` wrapping VADER; recipes come from the cookbook in `lola/ModelData.h` |
 | Observation operators | UFO, configured in YAML |
 
-The `lola::Model` class is a stub that satisfies the C++ interface required by
-`instantiateModelFactory`. At runtime, always use `name: PseudoModel` in the YAML
-`model` section — the stub is never called.
+LOLA has no forecast model of its own: `lola::Traits::registerModels()` is empty and
+oops registers the generic `Identity` and `PseudoModel` models. At runtime, use
+`name: PseudoModel` in the YAML `model` section.
+
+`lola::ModelData` declares the vader cookbook (mist's `atmosphereCore` +
+`hybridSigmaPressure` starter cookbooks) and the physical constants
+(`mist::constants::generic()`). Edit it to add or change vader recipes.
 
 ## Grids
 

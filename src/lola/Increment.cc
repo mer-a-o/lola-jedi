@@ -7,6 +7,7 @@
 
 #include "lola/Increment.h"
 
+#include "atlas/field/FieldSet.h"
 #include "eckit/config/Configuration.h"
 #include "eckit/exception/Exceptions.h"
 #include "lola/IOUtils.h"
@@ -20,19 +21,22 @@ namespace lola {
 
 void Increment::read(const eckit::Configuration & config) {
   oops::Log::trace() << "lola::Increment::read starting" << std::endl;
-  for (const auto & var : vars_) {
+  for (const auto & var : variables()) {
     ASSERT(var.getLevels() != -1);
   }
-  fields_.fieldSet().clear();
-  readFieldSetMapped(geomData_.comm(), geomData_.functionSpace(), vars_, config,
-                     fields_.fieldSet());
-  setFieldMetadata();
+  atlas::FieldSet fset;
+  readFieldSetMapped(geometryData().comm(), geometryData().functionSpace(), variables(), config,
+                     fset);
+  fields_.fromFieldSet(fset);
   oops::Log::trace() << "lola::Increment::read done" << std::endl;
 }
 
 void Increment::write(const eckit::Configuration & config) const {
   oops::Log::trace() << "lola::Increment::write starting" << std::endl;
-  util::writeFieldSet(geomData_.comm(), config, fields_.fieldSet());
+  util::writeFieldSet(geometryData().comm(), config, fields_.fieldSet());
+  // util::writeFieldSet writes the gathered file on rank 0 only and does not barrier; without this
+  // barrier the other ranks can race ahead into a subsequent read() of the same file.
+  geometryData().comm().barrier();
   oops::Log::trace() << "lola::Increment::write done" << std::endl;
 }
 

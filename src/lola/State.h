@@ -19,16 +19,20 @@ class Geometry;
 
 namespace lola {
 
+class Increment;
+
 class State : public mist::State {
  public:
   // Constructor with file I/O — reads from MERRA-2 NetCDF if "filepath" is present in config
   State(const mist::Geometry &, const eckit::Configuration &);
 
-  // All other constructors (copy, geometry-change, variable-change) from base
+  // All other constructors (Geometry+Variables+DateTime, interpolating, copy) from base
   using mist::State::State;
 
   void read(const eckit::Configuration & config);
   void write(const eckit::Configuration & config) const;
+
+  State & operator+=(const Increment &);
 };
 
 }  // namespace lola
